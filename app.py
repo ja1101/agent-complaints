@@ -3,7 +3,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 import uvicorn
 
-from models import Complaint, complaints
+from models import Complaint, complaints, append_complaint
 
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
@@ -23,7 +23,9 @@ def complaints_board(request: Request):
 
 @app.post("/complaints")
 def create_complaint(agent_name: str = Form(...), text: str = Form(...)):
-    complaints.append(Complaint(agent_name=agent_name, text=text))
+    complaint = Complaint(agent_name=agent_name, text=text)
+    complaints.append(complaint)
+    append_complaint(complaint)
     return RedirectResponse(url="/complaints", status_code=303)
 
 
